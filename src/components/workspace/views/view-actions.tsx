@@ -9,6 +9,7 @@ import {
   PencilIcon,
   PlusIcon,
   RefreshCwIcon,
+  SlidersHorizontalIcon,
   Settings2Icon,
   Trash2Icon,
   UploadIcon,
@@ -126,6 +127,21 @@ export function ViewActions({
               </MenuGroup>
             </>
           )}
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLinkItem
+              render={
+                <Link
+                  to="/workspaces/$workspace/tables/$table/views/$view/definition"
+                  params={{ workspace, table, view: String(view) }}
+                  search={(previous) => previous}
+                />
+              }
+            >
+              <SlidersHorizontalIcon aria-hidden="true" />
+              Definition
+            </MenuLinkItem>
+          </MenuGroup>
           {access.admin && active && (
             <>
               <MenuSeparator />

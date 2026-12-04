@@ -61,6 +61,8 @@ import { Route as WorkspacesWorkspaceCoreTablesTableViewsListIndexRouteImport } 
 import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerIndexRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/index'
 import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/$record'
 import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/assistant'
+import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column'
+import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/definition'
 import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/import'
 import { Route as WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRouteImport } from './routes/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/new'
 
@@ -360,6 +362,22 @@ const WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute =
     getParentRoute: () =>
       WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute,
   } as any)
+const WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute =
+  WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRouteImport.update({
+    id: '/column',
+    path: '/column',
+    getParentRoute: () =>
+      WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute,
+  } as any)
+const WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute =
+  WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRouteImport.update(
+    {
+      id: '/definition',
+      path: '/definition',
+      getParentRoute: () =>
+        WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute,
+    } as any,
+  )
 const WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute =
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRouteImport.update({
     id: '/import',
@@ -423,6 +441,8 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspace/tables/$table/views/': typeof WorkspacesWorkspaceCoreTablesTableViewsListIndexRoute
   '/workspaces/$workspace/tables/$table/views/$view/$record': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute
   '/workspaces/$workspace/tables/$table/views/$view/assistant': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute
+  '/workspaces/$workspace/tables/$table/views/$view/column': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute
+  '/workspaces/$workspace/tables/$table/views/$view/definition': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute
   '/workspaces/$workspace/tables/$table/views/$view/import': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute
   '/workspaces/$workspace/tables/$table/views/$view/new': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute
   '/workspaces/$workspace/tables/$table/views/$view/': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerIndexRoute
@@ -466,6 +486,8 @@ export interface FileRoutesByTo {
   '/workspaces/$workspace/tables/$table/trash/$record': typeof WorkspacesWorkspaceCoreTablesTableTrashRecordRoute
   '/workspaces/$workspace/tables/$table/views/$view/$record': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute
   '/workspaces/$workspace/tables/$table/views/$view/assistant': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute
+  '/workspaces/$workspace/tables/$table/views/$view/column': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute
+  '/workspaces/$workspace/tables/$table/views/$view/definition': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute
   '/workspaces/$workspace/tables/$table/views/$view/import': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute
   '/workspaces/$workspace/tables/$table/views/$view/new': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute
 }
@@ -522,6 +544,8 @@ export interface FileRoutesById {
   '/workspaces/$workspace/_core/tables/$table/views/_list/': typeof WorkspacesWorkspaceCoreTablesTableViewsListIndexRoute
   '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/$record': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute
   '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/assistant': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute
+  '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute
+  '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/definition': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute
   '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/import': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute
   '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/new': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute
   '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/': typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerIndexRoute
@@ -576,6 +600,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspace/tables/$table/views/'
     | '/workspaces/$workspace/tables/$table/views/$view/$record'
     | '/workspaces/$workspace/tables/$table/views/$view/assistant'
+    | '/workspaces/$workspace/tables/$table/views/$view/column'
+    | '/workspaces/$workspace/tables/$table/views/$view/definition'
     | '/workspaces/$workspace/tables/$table/views/$view/import'
     | '/workspaces/$workspace/tables/$table/views/$view/new'
     | '/workspaces/$workspace/tables/$table/views/$view/'
@@ -619,6 +645,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspace/tables/$table/trash/$record'
     | '/workspaces/$workspace/tables/$table/views/$view/$record'
     | '/workspaces/$workspace/tables/$table/views/$view/assistant'
+    | '/workspaces/$workspace/tables/$table/views/$view/column'
+    | '/workspaces/$workspace/tables/$table/views/$view/definition'
     | '/workspaces/$workspace/tables/$table/views/$view/import'
     | '/workspaces/$workspace/tables/$table/views/$view/new'
   id:
@@ -674,6 +702,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspace/_core/tables/$table/views/_list/'
     | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/$record'
     | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/assistant'
+    | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column'
+    | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/definition'
     | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/import'
     | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/new'
     | '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/'
@@ -1053,6 +1083,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRouteImport
       parentRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute
     }
+    '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column': {
+      id: '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column'
+      path: '/column'
+      fullPath: '/workspaces/$workspace/tables/$table/views/$view/column'
+      preLoaderRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRouteImport
+      parentRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute
+    }
+    '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/definition': {
+      id: '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/definition'
+      path: '/definition'
+      fullPath: '/workspaces/$workspace/tables/$table/views/$view/definition'
+      preLoaderRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRouteImport
+      parentRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRoute
+    }
     '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/import': {
       id: '/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/import'
       path: '/import'
@@ -1130,6 +1174,8 @@ const WorkspacesWorkspaceCoreTablesTableTrashRouteRouteWithChildren =
 interface WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRouteChildren {
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute
+  WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute
+  WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute
   WorkspacesWorkspaceCoreTablesTableViewsViewViewerIndexRoute: typeof WorkspacesWorkspaceCoreTablesTableViewsViewViewerIndexRoute
@@ -1141,6 +1187,10 @@ const WorkspacesWorkspaceCoreTablesTableViewsViewViewerRouteRouteChildren: Works
       WorkspacesWorkspaceCoreTablesTableViewsViewViewerRecordRoute,
     WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute:
       WorkspacesWorkspaceCoreTablesTableViewsViewViewerAssistantRoute,
+    WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute:
+      WorkspacesWorkspaceCoreTablesTableViewsViewViewerColumnRoute,
+    WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute:
+      WorkspacesWorkspaceCoreTablesTableViewsViewViewerDefinitionRoute,
     WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute:
       WorkspacesWorkspaceCoreTablesTableViewsViewViewerImportRoute,
     WorkspacesWorkspaceCoreTablesTableViewsViewViewerNewRoute:

@@ -1,38 +1,26 @@
 import { useOptimistic, useState, useTransition } from "react";
 
 import { eq, useDbClient, useLiveSuspenseQuery } from "@tanstack/react-db";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 
 import { PlusIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogPopup,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import {
   createColumnMutationOptions,
-  deleteColumnMutationOptions,
   reorderColumnsMutationOptions,
   updateColumnMutationOptions,
   type ColumnRow,
   columnsCollection,
 } from "@/data/workspace/columns";
-import { workspaceKeys } from "@/data/workspace/keys";
 import { tablesCollection } from "@/data/workspace/tables";
-import { TRASH_RETENTION_DAYS } from "@/lib/records/retention";
 
-import { columnToDraft, type ColumnDraft } from "./column-draft";
+import { columnPatch, columnToDraft, type ColumnDraft } from "./column-draft";
 import { ColumnSheet } from "./column-sheet";
 import { ColumnsList } from "./columns-list";
+import { DeleteColumnDialog } from "./delete-column-dialog";
 
 type EditorColumn = ColumnRow;
 
@@ -45,7 +33,6 @@ export function ColumnsEditor({
   tableId: number;
   actions?: React.ReactNode;
 }) {
-  const queryClient = useQueryClient();
   const dbClient = useDbClient();
   const { data: table } = useLiveSuspenseQuery((q) =>
     q
@@ -87,16 +74,6 @@ export function ColumnsEditor({
       tableRows.utils.writeUpsert(table);
     },
   });
-  const deleteColumn = useMutation({
-    ...deleteColumnMutationOptions,
-    onSuccess: async ({ id, table }) => {
-      columnRows.utils.writeDelete(id);
-      tableRows.utils.writeUpsert(table);
-      await queryClient.invalidateQueries({ queryKey: workspaceKeys.columnsTrash(tableId) });
-      setRemoving(null);
-    },
-  });
-
   const reorderColumns = useMutation({
     ...reorderColumnsMutationOptions,
     onError: (error) =>
@@ -132,16 +109,7 @@ export function ColumnsEditor({
         workspace,
         id: tableId,
         columnId: sheet.column.id,
-        patch: {
-          name: draft.name,
-          description: draft.description,
-          icon: draft.icon,
-          isRequired: draft.isRequired,
-          isFilterable: draft.isFilterable,
-          isSortable: draft.isSortable,
-          isSearchable: draft.isSearchable,
-          isHidden: draft.isHidden,
-        },
+        patch: columnPatch(draft),
       });
     } else {
       await createColumn.mutateAsync({
@@ -188,45 +156,13 @@ export function ColumnsEditor({
         onSave={save}
       />
 
-      <AlertDialog
+      <DeleteColumnDialog
+        workspace={workspace}
+        tableId={tableId}
+        column={removing}
         open={removing !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRemoving(null);
-            deleteColumn.reset();
-          }
-        }}
-      >
-        <AlertDialogPopup>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {removing?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The column is removed from the table. If the table has records, its values are kept in
-              Deleted columns and it can be restored for {TRASH_RETENTION_DAYS} days before it is
-              deleted for good.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {deleteColumn.error && (
-            <div className="px-6 pb-2">
-              <Alert variant="error">
-                <AlertDescription>{deleteColumn.error.message}</AlertDescription>
-              </Alert>
-            </div>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="ghost" />}>Cancel</AlertDialogClose>
-            <Button
-              variant="destructive"
-              loading={deleteColumn.isPending}
-              onClick={() =>
-                removing && deleteColumn.mutate({ workspace, id: tableId, columnId: removing.id })
-              }
-            >
-              Delete column
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogPopup>
-      </AlertDialog>
+        onOpenChange={(open) => !open && setRemoving(null)}
+      />
     </div>
   );
 }

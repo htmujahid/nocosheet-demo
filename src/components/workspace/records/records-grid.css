@@ -4,6 +4,11 @@
   --rdg-background-color: var(--background);
   --rdg-border-color: var(--border);
   --rdg-header-background-color: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  --rdg-header-draggable-background-color: color-mix(
+    in srgb,
+    var(--foreground) 10%,
+    var(--background)
+  );
   --rdg-row-hover-background-color: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
   --rdg-selection-color: var(--ring);
   --rdg-selection-width: 2px;
@@ -97,4 +102,20 @@
 
 .records-grid .rdg-bottom-summary-row[style*="top:"] {
   top: auto !important;
+}
+
+.records-grid .records-column-menu {
+  opacity: 0;
+}
+
+.records-grid .rdg-cell:hover .records-column-menu,
+.records-grid .records-column-menu:focus-visible,
+.records-grid .records-column-menu[data-sorted],
+.records-grid .records-column-menu[data-popup-open] {
+  opacity: 1;
+}
+
+.records-grid .records-add-column {
+  justify-content: center;
+  padding-inline: 0;
 }

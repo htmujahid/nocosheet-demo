@@ -2,12 +2,9 @@ import { useMemo, useState } from "react";
 
 import { useForm } from "@tanstack/react-form";
 
-import { ChevronDownIcon } from "lucide-react";
-
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -87,7 +84,7 @@ export function ColumnSheet({
   );
 }
 
-function ColumnForm({
+export function ColumnForm({
   initial,
   locked,
   taken,
@@ -320,60 +317,51 @@ function ColumnForm({
         </form.Subscribe>
 
         {!locked && (
-          <Collapsible>
-            <CollapsibleTrigger
-              render={<Button type="button" variant="ghost" size="sm" className="-ms-2" />}
-            >
-              <ChevronDownIcon />
-              Advanced
-            </CollapsibleTrigger>
-            <CollapsiblePanel>
-              <div className="flex flex-col gap-4 pt-3">
-                <form.Field name="checkExpression">
-                  {(field) => (
-                    <Field name={field.name}>
-                      <FieldLabel>Check expression</FieldLabel>
-                      <Input
-                        autoComplete="off"
-                        className="font-mono"
-                        placeholder="{Price} >= 0"
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                      />
-                      <FieldDescription>
-                        A SQL condition every value must satisfy. Refer to columns as{" "}
-                        {"{Column name}"}.
-                      </FieldDescription>
-                      <FieldError match={field.state.meta.errors.length > 0}>
-                        {field.state.meta.errors.map((item) => item?.message).join(", ")}
-                      </FieldError>
-                    </Field>
-                  )}
-                </form.Field>
-                <form.Field name="generatedExpression">
-                  {(field) => (
-                    <Field name={field.name}>
-                      <FieldLabel>Computed value</FieldLabel>
-                      <Input
-                        autoComplete="off"
-                        className="font-mono"
-                        placeholder="{Price} * {Quantity}"
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                      />
-                      <FieldDescription>
-                        Makes this a virtual column calculated from other columns, written as{" "}
-                        {"{Column name}"}. It can't be edited.
-                      </FieldDescription>
-                      <FieldError match={field.state.meta.errors.length > 0}>
-                        {field.state.meta.errors.map((item) => item?.message).join(", ")}
-                      </FieldError>
-                    </Field>
-                  )}
-                </form.Field>
-              </div>
-            </CollapsiblePanel>
-          </Collapsible>
+          <section className="flex flex-col gap-4 border-t pt-4">
+            <h3 className="font-medium text-sm">Advanced</h3>
+            <form.Field name="checkExpression">
+              {(field) => (
+                <Field name={field.name}>
+                  <FieldLabel>Check expression</FieldLabel>
+                  <Input
+                    autoComplete="off"
+                    className="font-mono"
+                    placeholder="{Price} >= 0"
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                  <FieldDescription>
+                    A SQL condition every value must satisfy. Refer to columns as{" "}
+                    {"{Column name}"}.
+                  </FieldDescription>
+                  <FieldError match={field.state.meta.errors.length > 0}>
+                    {field.state.meta.errors.map((item) => item?.message).join(", ")}
+                  </FieldError>
+                </Field>
+              )}
+            </form.Field>
+            <form.Field name="generatedExpression">
+              {(field) => (
+                <Field name={field.name}>
+                  <FieldLabel>Computed value</FieldLabel>
+                  <Input
+                    autoComplete="off"
+                    className="font-mono"
+                    placeholder="{Price} * {Quantity}"
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                  <FieldDescription>
+                    Makes this a virtual column calculated from other columns, written as{" "}
+                    {"{Column name}"}. It can't be edited.
+                  </FieldDescription>
+                  <FieldError match={field.state.meta.errors.length > 0}>
+                    {field.state.meta.errors.map((item) => item?.message).join(", ")}
+                  </FieldError>
+                </Field>
+              )}
+            </form.Field>
+          </section>
         )}
         {error && (
           <Alert variant="error">

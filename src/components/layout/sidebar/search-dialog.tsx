@@ -40,6 +40,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { NamedIcon } from "@/components/workspace/tables/named-icon";
 import { tablesCollection } from "@/data/workspace/tables";
 import { useWorkspace } from "@/hooks/use-workspace";
+import { ALL_VIEW } from "@/lib/views/constants";
 
 type Item = {
   value: string;
@@ -101,7 +102,7 @@ export function SearchDialog({ workspace }: { workspace: string }) {
         value: `table-${table.id}`,
         label: table.name,
         tableIcon: table.icon,
-        path: `/tables/${table.id}`,
+        path: `/tables/${table.id}/views/${ALL_VIEW}`,
       })),
     },
     { value: "Settings", items: settings.filter((item) => isAdmin || !item.adminOnly) },

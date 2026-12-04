@@ -17,6 +17,7 @@ import { NamedIcon } from "@/components/workspace/tables/named-icon";
 import { favoritesCollection } from "@/data/workspace/favorites";
 import { tablesCollection } from "@/data/workspace/tables";
 import { useIsActivePath } from "@/hooks/use-is-active-path";
+import { ALL_VIEW } from "@/lib/views/constants";
 
 import { TableMenu } from "./table-menu";
 
@@ -51,8 +52,8 @@ export function NavFavorites({ workspace }: { workspace: string }) {
                 isActive={isActive(`/workspaces/${workspace}/tables/${table.id}`)}
                 render={
                   <Link
-                    to="/workspaces/$workspace/tables/$table"
-                    params={{ workspace, table: String(table.id) }}
+                    to="/workspaces/$workspace/tables/$table/views/$view"
+                    params={{ workspace, table: String(table.id), view: ALL_VIEW }}
                   />
                 }
               >

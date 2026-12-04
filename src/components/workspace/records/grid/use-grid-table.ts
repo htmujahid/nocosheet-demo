@@ -122,6 +122,7 @@ export function useGridTable({
     },
     (state) => ({
       columnVisibility: state.columnVisibility,
+      columnOrder: state.columnOrder,
       rowSelection: state.rowSelection,
       pagination: state.pagination,
       columnFilters: state.columnFilters,

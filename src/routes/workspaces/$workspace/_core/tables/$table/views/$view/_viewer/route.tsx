@@ -89,7 +89,7 @@ function TableViewer() {
     return (
       <>
         <WorkspaceHeader workspace={workspace}>
-          <TableActions workspace={workspace} table={table} />
+          <TableActions workspace={workspace} table={table} from={Route.fullPath} />
         </WorkspaceHeader>
         <WorkspaceContent>
           <Alert variant="info">
@@ -103,7 +103,7 @@ function TableViewer() {
   return (
     <>
       <WorkspaceHeader workspace={workspace}>
-        <TableActions workspace={workspace} table={table} />
+        <TableActions workspace={workspace} table={table} from={Route.fullPath} />
       </WorkspaceHeader>
       <WorkspaceContent className="flex max-w-none flex-col px-0 pb-0 md:px-0">
         <TableGridView

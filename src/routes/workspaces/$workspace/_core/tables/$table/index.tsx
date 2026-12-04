@@ -24,7 +24,7 @@ function TablePage() {
   return (
     <>
       <WorkspaceHeader workspace={workspace}>
-        <TableActions workspace={workspace} table={table} newRecord="page" />
+        <TableActions workspace={workspace} table={table} from={Route.fullPath} />
       </WorkspaceHeader>
       <WorkspaceContent>
         <TableOverview workspace={workspace} table={table} />

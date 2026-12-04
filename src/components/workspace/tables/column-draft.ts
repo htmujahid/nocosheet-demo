@@ -63,3 +63,14 @@ export const columnToDraft = (column: {
   checkExpression: "",
   generatedExpression: "",
 });
+
+export const columnPatch = (draft: ColumnDraft) => ({
+  name: draft.name,
+  description: draft.description,
+  icon: draft.icon,
+  isRequired: draft.isRequired,
+  isFilterable: draft.isFilterable,
+  isSortable: draft.isSortable,
+  isSearchable: draft.isSearchable,
+  isHidden: draft.isHidden,
+});

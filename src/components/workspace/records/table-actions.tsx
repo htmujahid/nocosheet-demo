@@ -38,11 +38,13 @@ import { useExportRecords } from "./use-export-records";
 export function TableActions({
   workspace,
   table,
-  newRecord = "sheet",
+  from,
 }: {
   workspace: string;
   table: string;
-  newRecord?: "sheet" | "page";
+  from:
+    | "/workspaces/$workspace/tables/$table/"
+    | "/workspaces/$workspace/tables/$table/views/$view";
 }) {
   const access = useAccess();
   const online = useOnline();
@@ -124,12 +126,7 @@ export function TableActions({
           <MenuSeparator />
           <MenuGroup>
             <MenuLinkItem
-              render={
-                <Link
-                  to="/workspaces/$workspace/tables/$table/definition"
-                  params={{ workspace, table }}
-                />
-              }
+              render={<Link from={from} to="./definition" search={(previous) => previous} />}
             >
               <SlidersHorizontalIcon aria-hidden="true" />
               Definition
@@ -165,17 +162,7 @@ export function TableActions({
             variant="outline"
             aria-label="New record"
             className="max-sm:w-9 max-sm:px-0"
-            render={
-              newRecord === "page" ? (
-                <Link to="/workspaces/$workspace/tables/$table/new" params={{ workspace, table }} />
-              ) : (
-                <Link
-                  to="/workspaces/$workspace/tables/$table/views/$view/new"
-                  params={{ workspace, table, view: ALL_VIEW }}
-                  search={(previous) => previous}
-                />
-              )
-            }
+            render={<Link from={from} to="./new" search={(previous) => previous} />}
           >
             <PlusIcon aria-hidden="true" />
             <span className="max-sm:hidden">New record</span>

@@ -8,6 +8,7 @@ import { FORMATS, SEARCHABLE_FORMATS, type ColumnFormat } from "@/lib/tables/for
 export type SystemFormat = "id" | "created_at" | "updated_at" | "user";
 
 export type ViewerColumn = {
+  id: number | null;
   key: string;
   name: string;
   format: ColumnFormat | SystemFormat;
@@ -79,6 +80,7 @@ export function buildViewerColumns(table: TableDetail): ViewerColumn[] {
     const format = column.format as ColumnFormat;
     const title = column.id === table.titleColumnId;
     return {
+      id: column.id,
       key: column.columnName,
       name: column.name,
       format,
@@ -106,6 +108,7 @@ export function buildViewerColumns(table: TableDetail): ViewerColumn[] {
     width: number,
     sortable: boolean,
   ): ViewerColumn => ({
+    id: null,
     key,
     name,
     format,

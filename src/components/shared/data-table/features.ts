@@ -1,5 +1,6 @@
 import {
   columnFilteringFeature,
+  columnOrderingFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
   rowPaginationFeature,
@@ -10,6 +11,7 @@ import {
 
 export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
+  columnOrderingFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
   rowPaginationFeature,

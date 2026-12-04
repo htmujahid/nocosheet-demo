@@ -127,6 +127,7 @@ export function TableGridView({
             if (deleted >= rows.length && paging.hasPrevious) void paging.previous();
           }}
           draft={access.can(tableId, "create") ? draft : undefined}
+          addColumn={access.admin}
           onOpenRecord={onOpenRecord}
           onCellChange={(original, draft, column) => void updateCell(original, draft, column)}
           sort={query.sortKey}

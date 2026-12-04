@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef } from "react";
 
+import { useDbClient, useLiveQuery } from "@tanstack/react-db";
+import { useMutation } from "@tanstack/react-query";
 import type { ReactTable } from "@tanstack/react-table";
 
 import { DataGrid, type DataGridHandle, type SortColumn } from "react-data-grid";
 
 import type { dataTableFeatures } from "@/components/shared/data-table/features";
+import { toastManager } from "@/components/ui/toast";
+import { columnsCollection, reorderColumnsMutationOptions } from "@/data/workspace/columns";
+import { tablesCollection } from "@/data/workspace/tables";
+import { useAccess } from "@/hooks/use-access";
+import { useOnline } from "@/hooks/use-online";
 
 import "react-data-grid/lib/styles.css";
 
@@ -20,6 +27,16 @@ import { type DraftRow, isDraft } from "./use-draft-row";
 export type { ViewerRow };
 
 const ROW_HEIGHT = 36;
+
+const move = <T,>(items: T[], source: T, target: T) => {
+  const from = items.indexOf(source);
+  const to = items.indexOf(target);
+  if (from < 0 || to < 0) return items;
+  const next = [...items];
+  next.splice(from, 1);
+  next.splice(to, 0, source);
+  return next;
+};
 
 export function RecordsGrid<TSelected extends { rowSelection: Record<string, boolean> }>({
   table,
@@ -38,6 +55,7 @@ export function RecordsGrid<TSelected extends { rowSelection: Record<string, boo
   onDeleted,
   selectable = true,
   draft,
+  addColumn = false,
 }: {
   table: ReactTable<typeof dataTableFeatures, ViewerRow, TSelected>;
   columns: ViewerColumn[];
@@ -55,9 +73,55 @@ export function RecordsGrid<TSelected extends { rowSelection: Record<string, boo
   onDeleted: (count: number) => void;
   selectable?: boolean;
   draft?: DraftRow;
+  addColumn?: boolean;
 }) {
   const byKey = useMemo(() => new Map(columns.map((column) => [column.key, column])), [columns]);
   const selection = table.state.rowSelection;
+  const access = useAccess();
+  const online = useOnline();
+  const dbClient = useDbClient();
+  const { data: tableColumns } = useLiveQuery((q) =>
+    q.from({ column: columnsCollection(tableId) }).orderBy(({ column }) => column.position),
+  );
+  const reorderColumns = useMutation({
+    ...reorderColumnsMutationOptions,
+    onSuccess: ({ columns: saved, table: detail }) => {
+      const columnRows = dbClient.collection(columnsCollection(tableId));
+      columnRows.utils.writeBatch(() => {
+        for (const column of saved) columnRows.utils.writeUpsert(column);
+      });
+      dbClient.collection(tablesCollection).utils.writeUpsert(detail);
+      table.setColumnOrder([]);
+    },
+    onError: (error) => {
+      table.setColumnOrder([]);
+      toastManager.add({
+        type: "error",
+        title: "Couldn't save the column order",
+        description: error.message,
+      });
+    },
+  });
+
+  const reorder = (source: string, target: string) => {
+    const current = table.store.state.columnOrder;
+    table.setColumnOrder(
+      move(current.length > 0 ? current : columns.map((column) => column.key), source, target),
+    );
+    const sourceId = byKey.get(source)?.id;
+    const targetId = byKey.get(target)?.id;
+    if (!access.admin || !online || !sourceId || !targetId) return;
+    reorderColumns.mutate({
+      workspace,
+      id: tableId,
+      ids: move(
+        tableColumns.map((column) => column.id),
+        sourceId,
+        targetId,
+      ),
+    });
+  };
+
   const gridRef = useRef<DataGridHandle>(null);
   const draftRow = draft?.row ?? null;
   const gridRows = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [rows, draftRow]);
@@ -78,12 +142,14 @@ export function RecordsGrid<TSelected extends { rowSelection: Record<string, boo
     table,
     byKey,
     workspace,
+    tableId,
     canEdit: canEdit || !!draft,
     canEditRow: (row) => isDraft(row) || canEditRow(row),
     onOpenRecord,
     onCellChange: changeCell,
     selectable,
     draft,
+    addColumn,
   });
 
   const summaryRows = useMemo<SummaryRow[]>(
@@ -159,6 +225,7 @@ export function RecordsGrid<TSelected extends { rowSelection: Record<string, boo
           rowHeight={ROW_HEIGHT}
           summaryRowHeight={ROW_HEIGHT}
           headerRowHeight={ROW_HEIGHT}
+          onColumnsReorder={reorder}
           sortColumns={sortColumns}
           onSortColumnsChange={(next) => {
             const last = next.at(-1);
