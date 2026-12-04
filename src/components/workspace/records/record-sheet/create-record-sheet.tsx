@@ -21,7 +21,7 @@ function CreateForm({
   columns: ViewerColumn[];
   onCreated: () => void;
 }) {
-  const { form } = useCreateRecord({ tableId, columns, onCreated });
+  const { form, error } = useCreateRecord({ tableId, columns, onCreated });
 
   return (
     <RecordForm
@@ -30,10 +30,17 @@ function CreateForm({
       tableId={tableId}
       tableName={tableName}
       columns={columns}
+      error={error}
     >
       <SheetFooter>
         <SheetClose render={<Button type="button" variant="ghost" />}>Cancel</SheetClose>
-        <Button type="submit">Create record</Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(submitting) => (
+            <Button type="submit" loading={submitting}>
+              Create record
+            </Button>
+          )}
+        </form.Subscribe>
       </SheetFooter>
     </RecordForm>
   );

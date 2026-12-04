@@ -4,7 +4,6 @@ import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +17,7 @@ import {
 import { FieldError } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { changeEmailMutationOptions } from "@/data/auth/change-email";
 import { useRefreshSession } from "@/data/auth/session-refresh";
 import { updateUserMutationOptions } from "@/data/auth/update-user";
@@ -49,8 +49,24 @@ type ProfileDetailsFormProps = {
 
 export function ProfileDetailsForm({ user }: ProfileDetailsFormProps) {
   const refreshSession = useRefreshSession();
-  const updateUser = useMutation(updateUserMutationOptions);
-  const changeEmail = useMutation(changeEmailMutationOptions);
+  const fail = (error: Error) =>
+    toastManager.add({
+      type: "error",
+      title: "Couldn't save your profile",
+      description: error.message,
+    });
+  const updateUser = useMutation({ ...updateUserMutationOptions, onError: fail });
+  const changeEmail = useMutation({
+    ...changeEmailMutationOptions,
+    onError: fail,
+    onSuccess: () =>
+      toastManager.add({
+        type: "info",
+        title: "Check your email",
+        description:
+          "We sent an approval link to your current email. After you approve it, we'll ask you to verify the new address.",
+      }),
+  });
 
   const form = useForm({
     defaultValues: { name: user.name, email: user.email, username: user.username ?? "" },
@@ -62,6 +78,11 @@ export function ProfileDetailsForm({ user }: ProfileDetailsFormProps) {
           await updateUser.mutateAsync({ username: value.username });
         if (value.email !== user.email) await changeEmail.mutateAsync({ newEmail: value.email });
         await refreshSession();
+        if (
+          value.name !== user.name ||
+          (value.username && value.username !== (user.username ?? ""))
+        )
+          toastManager.add({ type: "success", title: "Profile updated" });
         // The address only changes once the new one is verified, so keep showing the current one.
         form.reset({
           name: value.name,
@@ -69,12 +90,10 @@ export function ProfileDetailsForm({ user }: ProfileDetailsFormProps) {
           username: value.username || (user.username ?? ""),
         });
       } catch {
-        // Errors are surfaced from the mutation state below.
+        return;
       }
     },
   });
-
-  const error = updateUser.error ?? changeEmail.error;
 
   return (
     <CardFrame>
@@ -168,22 +187,6 @@ export function ProfileDetailsForm({ user }: ProfileDetailsFormProps) {
           </form.Field>
         </Form>
       </Card>
-      {(error || changeEmail.isSuccess) && (
-        <div className="px-6 pt-4">
-          {error ? (
-            <Alert variant="error">
-              <AlertDescription>{error.message}</AlertDescription>
-            </Alert>
-          ) : (
-            <Alert variant="info">
-              <AlertDescription>
-                We sent an approval link to your current email. After you approve it, we'll ask you
-                to verify the new address.
-              </AlertDescription>
-            </Alert>
-          )}
-        </div>
-      )}
       <CardFrameFooter className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => form.reset()}>
           Cancel

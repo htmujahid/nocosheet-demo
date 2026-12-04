@@ -1,7 +1,6 @@
 import { useDbClient } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -11,6 +10,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { deleteViewMutationOptions, viewsCollection } from "@/data/workspace/views";

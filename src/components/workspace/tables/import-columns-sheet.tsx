@@ -32,6 +32,7 @@ import { toastManager } from "@/components/ui/toast";
 import { CsvSourceFields } from "@/components/workspace/records/csv-source-fields";
 import { useCsvSource } from "@/components/workspace/records/use-csv-source";
 import { columnsCollection, createColumnMutationOptions } from "@/data/workspace/columns";
+import { recordsCollection } from "@/data/workspace/records";
 import { tablesCollection } from "@/data/workspace/tables";
 import { IMPORT_COLUMN_FORMATS, inferFormat } from "@/lib/records/infer";
 import type { ColumnFormat } from "@/lib/tables/formats";
@@ -76,6 +77,10 @@ function ImportColumnsForm({
     ...createColumnMutationOptions,
     onSuccess: ({ column, table }) => {
       dbClient.collection(columnsCollection(tableId)).utils.writeUpsert(column);
+      void dbClient
+        .collection(recordsCollection(tableId))
+        .utils.pull({ full: true })
+        .catch(() => undefined);
       dbClient.collection(tablesCollection).utils.writeUpsert(table);
     },
   });
@@ -114,12 +119,16 @@ function ImportColumnsForm({
     return undefined;
   };
 
+  const issueFor = (draft: { name: string; index: number; include: boolean }) =>
+    draft.include && !running && !created.current.has(draft.index)
+      ? nameIssue(draft.name, draft.index)
+      : undefined;
   const blocker =
     headers.length === 0
       ? undefined
       : active.length === 0
         ? "Choose at least one column to create."
-        : active.some((draft) => nameIssue(draft.name, draft.index))
+        : active.some((draft) => issueFor(draft))
           ? "Fix the column names marked below."
           : undefined;
   const canRun = headers.length > 0 && !blocker && !running;
@@ -183,7 +192,7 @@ function ImportColumnsForm({
             </TableHeader>
             <TableBody>
               {drafts.map((draft) => {
-                const issue = draft.include ? nameIssue(draft.name, draft.index) : undefined;
+                const issue = issueFor(draft);
                 return (
                   <TableRow key={draft.index}>
                     <TableCell>

@@ -84,11 +84,6 @@ export function RecordFieldList({
 
   return (
     <div className="flex flex-col gap-4">
-      {error && (
-        <Alert variant="error">
-          <AlertDescription>{error.message}</AlertDescription>
-        </Alert>
-      )}
       {fields.map((column) => {
         const label = (
           <FieldLabel>
@@ -148,6 +143,11 @@ export function RecordFieldList({
         );
       })}
       {record && <Activity record={record} />}
+      {error && (
+        <Alert variant="error">
+          <AlertDescription>{error.message}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

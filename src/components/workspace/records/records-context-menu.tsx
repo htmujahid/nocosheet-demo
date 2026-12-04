@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import type { CellMouseArgs } from "react-data-grid";
 
-import { AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ContextMenu,
   ContextMenuItem,
@@ -150,9 +149,7 @@ export function RecordsContextMenu({
                   <ContextMenuSeparator />
                   <ContextMenuItem
                     variant="destructive"
-                    render={
-                      <AlertDialogTrigger handle={deleteHandle} payload={{ ids: [row.id] }} />
-                    }
+                    onClick={() => deleteHandle.openWithPayload({ ids: [row.id] })}
                   >
                     <TrashIcon />
                     Delete record

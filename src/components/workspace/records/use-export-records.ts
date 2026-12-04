@@ -1,9 +1,11 @@
 import { useDbClient, useLiveQuery } from "@tanstack/react-db";
 
 import { toastManager } from "@/components/ui/toast";
+import { columnsCollection } from "@/data/workspace/columns";
 import { recordsCollection } from "@/data/workspace/records";
 import { viewsCollection } from "@/data/workspace/views";
 import { downloadCsv, recordsToCsv } from "@/lib/records/export";
+import { SYSTEM_FILTER_COLUMNS } from "@/lib/records/filters";
 import { type LocalRow, selectRows } from "@/lib/records/local";
 import { toSlug } from "@/lib/tables/naming";
 
@@ -23,11 +25,23 @@ export function useExportRecords(workspace: string, tableId: number, view?: numb
   const mutate = (selected?: ViewerRow[]) => {
     let rows = selected;
     if (!rows) {
-      const local = scope.columns.map((column) => ({
-        columnName: column.key,
-        format: column.format,
-        isSearchable: false,
-      }));
+      const local = [
+        ...(
+          dbClient.collection(columnsCollection(tableId)).toArray as {
+            columnName: string;
+            format: string;
+          }[]
+        ).map((column) => ({
+          columnName: column.columnName,
+          format: column.format,
+          isSearchable: false,
+        })),
+        ...SYSTEM_FILTER_COLUMNS.map((column) => ({
+          columnName: column.columnName,
+          format: column.format as string,
+          isSearchable: false,
+        })),
+      ];
       const all = dbClient.collection(recordsCollection(tableId)).toArray as LocalRow[];
       rows = selectRows(all, local, {
         filters: [],

@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Sheet, SheetPopup } from "@/components/ui/sheet";
 import { toastManager } from "@/components/ui/toast";
 import { columnsCollection, createColumnMutationOptions } from "@/data/workspace/columns";
+import { recordsCollection } from "@/data/workspace/records";
 import { tablesCollection } from "@/data/workspace/tables";
 
 import { newColumnDraft } from "./column-draft";
@@ -28,6 +29,10 @@ function NewColumnForm({
     ...createColumnMutationOptions,
     onSuccess: ({ column, table }) => {
       dbClient.collection(columnsCollection(tableId)).utils.writeUpsert(column);
+      void dbClient
+        .collection(recordsCollection(tableId))
+        .utils.pull({ full: true })
+        .catch(() => undefined);
       dbClient.collection(tablesCollection).utils.writeUpsert(table);
     },
   });

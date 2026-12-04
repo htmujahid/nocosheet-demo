@@ -2,7 +2,6 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 
 import { LaptopIcon, SmartphoneIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +12,7 @@ import {
   CardFrameHeader,
   CardFrameTitle,
 } from "@/components/ui/card";
+import { toastManager } from "@/components/ui/toast";
 import { revokeOtherSessionsMutationOptions } from "@/data/auth/revoke-other-sessions";
 import { revokeSessionMutationOptions } from "@/data/auth/revoke-session";
 import { sessionsQueryOptions } from "@/data/auth/sessions";
@@ -30,10 +30,29 @@ export function SessionsList({ currentSessionId }: SessionsListProps) {
 
   const refresh = () => queryClient.invalidateQueries(sessionsQueryOptions);
   const signOut = useSignOut();
-  const revokeSession = useMutation({ ...revokeSessionMutationOptions, onSuccess: refresh });
-  const revokeOthers = useMutation({ ...revokeOtherSessionsMutationOptions, onSuccess: refresh });
+  const fail = (error: Error) =>
+    toastManager.add({
+      type: "error",
+      title: "Couldn't sign out the device",
+      description: error.message,
+    });
+  const revokeSession = useMutation({
+    ...revokeSessionMutationOptions,
+    onError: fail,
+    onSuccess: async () => {
+      await refresh();
+      toastManager.add({ type: "success", title: "Device signed out" });
+    },
+  });
+  const revokeOthers = useMutation({
+    ...revokeOtherSessionsMutationOptions,
+    onError: fail,
+    onSuccess: async () => {
+      await refresh();
+      toastManager.add({ type: "success", title: "Other devices signed out" });
+    },
+  });
 
-  const error = revokeSession.error ?? revokeOthers.error;
   const hasOthers = sessions.some((session) => session.id !== currentSessionId);
 
   return (
@@ -94,13 +113,6 @@ export function SessionsList({ currentSessionId }: SessionsListProps) {
           );
         })}
       </Card>
-      {error && (
-        <div className="px-6 pt-4">
-          <Alert variant="error">
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
-        </div>
-      )}
       <CardFrameFooter className="flex justify-end">
         <Button
           type="button"

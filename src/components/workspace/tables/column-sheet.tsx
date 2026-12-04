@@ -331,8 +331,7 @@ export function ColumnForm({
                     onChange={(event) => field.handleChange(event.target.value)}
                   />
                   <FieldDescription>
-                    A SQL condition every value must satisfy. Refer to columns as{" "}
-                    {"{Column name}"}.
+                    A SQL condition every value must satisfy. Refer to columns as {"{Column name}"}.
                   </FieldDescription>
                   <FieldError match={field.state.meta.errors.length > 0}>
                     {field.state.meta.errors.map((item) => item?.message).join(", ")}

@@ -25,7 +25,7 @@ export function CreateRecordPage({
   onCreated: () => void;
 }) {
   const scope = useRecordScope(workspace, tableId);
-  const { form } = useCreateRecord({ tableId, columns: scope.columns, onCreated });
+  const { form, error } = useCreateRecord({ tableId, columns: scope.columns, onCreated });
 
   return (
     <Form
@@ -45,13 +45,20 @@ export function CreateRecordPage({
             workspace={workspace}
             tableId={tableId}
             columns={scope.columns}
+            error={error}
           />
         </FramePanel>
         <FrameFooter className="flex items-center justify-end gap-2 px-3 py-3">
           <Button type="button" variant="ghost" render={cancel}>
             Cancel
           </Button>
-          <Button type="submit">Create record</Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(submitting) => (
+              <Button type="submit" loading={submitting}>
+                Create record
+              </Button>
+            )}
+          </form.Subscribe>
         </FrameFooter>
       </Frame>
     </Form>

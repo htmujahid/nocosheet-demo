@@ -5,7 +5,6 @@ import { useMutation } from "@tanstack/react-query";
 import { RotateCcwIcon } from "lucide-react";
 
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,

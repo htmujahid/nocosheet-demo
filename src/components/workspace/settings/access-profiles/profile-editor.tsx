@@ -98,6 +98,12 @@ function EditorForm({
 
   const save = useMutation({
     ...updateProfileMutationOptions,
+    onError: (error) =>
+      toastManager.add({
+        type: "error",
+        title: "Couldn't save the profile",
+        description: error.message,
+      }),
     onSuccess: async () => {
       await onSaved();
       toastManager.add({ type: "success", title: "Access profile saved" });
@@ -162,12 +168,6 @@ function EditorForm({
       </CardFrame>
 
       <GrantMatrix matrix={matrix} targets={targets} onChange={setMatrix} />
-
-      {save.error && (
-        <Alert variant="error">
-          <AlertDescription>{save.error.message}</AlertDescription>
-        </Alert>
-      )}
 
       <div className="flex items-center justify-end gap-2">
         <Button

@@ -5,7 +5,6 @@ import { useMutation } from "@tanstack/react-query";
 
 import { TrashIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { deleteViewsMutationOptions, viewsCollection } from "@/data/workspace/views";

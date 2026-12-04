@@ -1,6 +1,7 @@
 import { useDbClient } from "@tanstack/react-db";
 
 import {
+  createRecordsOnline,
   type PendingRecords,
   pendingRecordsCollection,
   type RecordsCollection,
@@ -25,6 +26,8 @@ export function useRecordWrites(tableId: number) {
 
   return {
     create: (values: Record<string, unknown>) => insert([values]),
+    createOnline: (values: Record<string, unknown>) =>
+      createRecordsOnline(dbClient, tableId, [values]),
     createMany: (rows: Record<string, unknown>[]) => insert(rows),
     update: (id: number, values: Record<string, unknown>) =>
       recordActionsFor(offline.executor).update({ collection, id, values }),

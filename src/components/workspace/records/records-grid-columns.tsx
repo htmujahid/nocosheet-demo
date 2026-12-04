@@ -144,7 +144,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
             key: meta.key,
             name: meta.name,
             width: meta.width,
-            minWidth: 96,
+            minWidth: 120,
             resizable: true,
             draggable: true,
             sortable: column.getCanSort(),

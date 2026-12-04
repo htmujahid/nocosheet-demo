@@ -58,7 +58,7 @@ const fetchRecords = async (tableId: number, since?: number) => {
 };
 
 type RecordsUtils = {
-  pull: () => Promise<void>;
+  pull: (options?: { full?: boolean }) => Promise<void>;
 };
 
 const createRecordsCollection = (tableId: number) => {
@@ -67,7 +67,7 @@ const createRecordsCollection = (tableId: number) => {
     const persistence = client.getDependency<PersistedCollectionPersistence>("persistence");
     const controller: RecordsUtils = { pull: async () => {} };
     const utils: RecordsUtils = {
-      pull: () => controller.pull(),
+      pull: (options) => controller.pull(options),
     };
 
     const sync = {
@@ -90,6 +90,7 @@ const createRecordsCollection = (tableId: number) => {
         let disposed = false;
         let running: Promise<void> | undefined;
         let lastPull = 0;
+        let forceFull = false;
 
         const shapeAll = async (rows: Record<string, unknown>[]) => {
           const columns = client.collection(columnsCollection(tableId));
@@ -100,7 +101,9 @@ const createRecordsCollection = (tableId: number) => {
 
         const apply = async () => {
           const stored = metadata?.collection.get(CURSOR_KEY) as number | undefined;
-          const delta = stored !== undefined && Date.now() - stored < MAX_CURSOR_AGE_MS;
+          const full = forceFull;
+          forceFull = false;
+          const delta = !full && stored !== undefined && Date.now() - stored < MAX_CURSOR_AGE_MS;
           try {
             const result = await fetchRecords(tableId, delta ? stored : undefined);
             const live = result.rows.filter((row) => row.deleted_at == null);
@@ -129,10 +132,16 @@ const createRecordsCollection = (tableId: number) => {
           }
         };
 
-        const pull = () => {
-          running ??= apply().finally(() => {
-            running = undefined;
-          });
+        const pull = (options?: { full?: boolean }) => {
+          if (options?.full) forceFull = true;
+          running ??= (async () => {
+            try {
+              do await apply();
+              while (forceFull);
+            } finally {
+              running = undefined;
+            }
+          })();
           return running;
         };
         controller.pull = pull;
@@ -223,6 +232,32 @@ const reject = (error: unknown): never => {
   throw error;
 };
 
+const postRecords = (tableId: number, rows: Record<string, unknown>[]) =>
+  fetch("/api/workspaces/:workspace/tables/:table/records", {
+    method: "POST",
+    params: { workspace: DEFAULT_WORKSPACE, table: String(tableId) },
+    body: { rows: rows.map((values) => ({ values })) },
+  });
+
+const syncRecords = async (client: DbClient, tableId: number) => {
+  const records = client.collection(recordsCollection(tableId));
+  await records.preload();
+  await (records.utils as unknown as RecordsUtils).pull();
+};
+
+export const createRecordsOnline = async (
+  client: DbClient,
+  tableId: number,
+  rows: Record<string, unknown>[],
+) => {
+  try {
+    await postRecords(tableId, rows);
+  } catch (error) {
+    throw new Error(error instanceof FetchError ? messageOf(error) : "Couldn't reach the server");
+  }
+  await syncRecords(client, tableId);
+};
+
 type PendingMutation = {
   type: string;
   key: unknown;
@@ -242,14 +277,8 @@ export const createRecordsMutationFn =
       if (first.collection.id === PENDING_RECORDS) {
         const pending = first.modified as unknown as PendingRecords;
         index++;
-        await fetch("/api/workspaces/:workspace/tables/:table/records", {
-          method: "POST",
-          params: { workspace: DEFAULT_WORKSPACE, table: String(pending.tableId) },
-          body: { rows: pending.rows.map((values) => ({ values })) },
-        }).catch(reject);
-        const records = client.collection(recordsCollection(pending.tableId));
-        await records.preload();
-        await (records.utils as unknown as RecordsUtils).pull();
+        await postRecords(pending.tableId, pending.rows).catch(reject);
+        await syncRecords(client, pending.tableId);
         continue;
       }
       const tableId = tableIdOfCollection(first.collection.id);

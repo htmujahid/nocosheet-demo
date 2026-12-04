@@ -9,7 +9,7 @@ export function useRecordForm({
 }: {
   initial: FormValues;
   validate?: (value: FormValues) => Record<string, string>;
-  onSubmit?: (value: FormValues) => void;
+  onSubmit?: (value: FormValues) => void | Promise<void>;
 }) {
   return useForm({
     defaultValues: initial,

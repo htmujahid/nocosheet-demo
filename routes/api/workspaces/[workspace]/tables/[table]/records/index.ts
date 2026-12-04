@@ -78,11 +78,12 @@ export const POST = defineHandler.withValidator({
 
   if (ids.length === 1)
     await auditCreated(
+      workspace,
       user,
       table,
       columns,
       records[0].map((item) => item.column),
-      { id: ids[0] },
+      ids[0],
     );
   else await logRecordAudit(user, table, { action: "import", recordIds: ids });
 

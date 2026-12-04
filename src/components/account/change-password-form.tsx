@@ -4,7 +4,6 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,6 +17,7 @@ import { FieldError } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { toastManager } from "@/components/ui/toast";
 import { accountsQueryOptions } from "@/data/auth/accounts";
 import { changePasswordMutationOptions } from "@/data/auth/change-password";
 
@@ -33,7 +33,16 @@ export function ChangePasswordForm() {
 
   const mutation = useMutation({
     ...changePasswordMutationOptions,
-    onSuccess: () => form.reset(),
+    onError: (error) =>
+      toastManager.add({
+        type: "error",
+        title: "Couldn't update your password",
+        description: error.message,
+      }),
+    onSuccess: () => {
+      form.reset();
+      toastManager.add({ type: "success", title: "Password updated" });
+    },
   });
 
   const form = useForm({
@@ -122,19 +131,6 @@ export function ChangePasswordForm() {
               </form.Field>
             </Form>
           </Card>
-          {(mutation.error || mutation.isSuccess) && (
-            <div className="px-6 pt-4">
-              {mutation.error ? (
-                <Alert variant="error">
-                  <AlertDescription>{mutation.error.message}</AlertDescription>
-                </Alert>
-              ) : (
-                <Alert variant="success">
-                  <AlertDescription>Your password was updated.</AlertDescription>
-                </Alert>
-              )}
-            </div>
-          )}
           <CardFrameFooter className="flex justify-end">
             <Button type="submit" form="password-form" loading={mutation.isPending}>
               Update password

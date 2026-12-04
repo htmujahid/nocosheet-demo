@@ -15,6 +15,7 @@ import {
   type ColumnRow,
   columnsCollection,
 } from "@/data/workspace/columns";
+import { recordsCollection } from "@/data/workspace/records";
 import { tablesCollection } from "@/data/workspace/tables";
 
 import { columnPatch, columnToDraft, type ColumnDraft } from "./column-draft";
@@ -65,6 +66,10 @@ export function ColumnsEditor({
     onSuccess: ({ column, table }) => {
       columnRows.utils.writeUpsert(column);
       tableRows.utils.writeUpsert(table);
+      void dbClient
+        .collection(recordsCollection(tableId))
+        .utils.pull({ full: true })
+        .catch(() => undefined);
     },
   });
   const updateColumn = useMutation({

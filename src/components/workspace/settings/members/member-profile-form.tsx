@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +65,12 @@ export function MemberProfileForm({ member, isSelf }: MemberProfileFormProps) {
 
   const updateUser = useMutation({
     ...updateUserMutationOptions,
+    onError: (error) =>
+      toastManager.add({
+        type: "error",
+        title: "Couldn't update the member",
+        description: error.message,
+      }),
     onSuccess: async () => {
       await refresh();
       toastManager.add({ type: "success", title: "Member updated" });
@@ -191,13 +196,6 @@ export function MemberProfileForm({ member, isSelf }: MemberProfileFormProps) {
           </form.Field>
         </Form>
       </Card>
-      {updateUser.error && (
-        <div className="px-6 pt-4">
-          <Alert variant="error">
-            <AlertDescription>{updateUser.error.message}</AlertDescription>
-          </Alert>
-        </div>
-      )}
       <CardFrameFooter className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => form.reset()}>
           Cancel

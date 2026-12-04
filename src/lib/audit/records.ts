@@ -22,17 +22,19 @@ export async function beginAudit(
 }
 
 export async function auditCreated(
+  workspace: string,
   actor: Actor,
   table: Table,
   columns: Column[],
   written: Column[],
-  created: Record<string, unknown> & { id: number },
+  recordId: number,
 ) {
   if (!table.isAudit) return;
+  const created = await findRecord(workspace, table, columns, recordId);
   await logRecordAudit(actor, table, {
     action: "create",
-    recordIds: [created.id],
-    changes: snapshotRecord(written, shapeRecord(created, columns)),
+    recordIds: [recordId],
+    changes: created ? snapshotRecord(written, shapeRecord(created, columns)) : [],
   });
 }
 

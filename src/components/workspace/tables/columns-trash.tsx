@@ -13,6 +13,7 @@ import {
   restoreColumnMutationOptions,
 } from "@/data/workspace/columns";
 import { workspaceKeys } from "@/data/workspace/keys";
+import { recordsCollection } from "@/data/workspace/records";
 import { tablesCollection } from "@/data/workspace/tables";
 import { TRASH_RETENTION_DAYS } from "@/lib/records/retention";
 
@@ -34,6 +35,10 @@ function Actions({
     ...restoreColumnMutationOptions,
     onSuccess: async ({ column, table }) => {
       if (column) dbClient.collection(columnsCollection(tableId)).utils.writeUpsert(column);
+      void dbClient
+        .collection(recordsCollection(tableId))
+        .utils.pull({ full: true })
+        .catch(() => undefined);
       dbClient.collection(tablesCollection).utils.writeUpsert(table);
       await refresh();
       toastManager.add({ type: "success", title: `${row.name} restored` });

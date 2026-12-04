@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +10,7 @@ import {
   CardFrameHeader,
   CardFrameTitle,
 } from "@/components/ui/card";
+import { toastManager } from "@/components/ui/toast";
 import { accountsQueryOptions } from "@/data/auth/accounts";
 import { linkSocialMutationOptions } from "@/data/auth/link-social";
 import { unlinkAccountMutationOptions } from "@/data/auth/unlink-account";
@@ -22,13 +22,19 @@ export function LinkedAccounts() {
   const credential = accounts.find((account) => account.providerId === "credential");
   const google = accounts.find((account) => account.providerId === "google");
 
-  const linkSocial = useMutation(linkSocialMutationOptions);
+  const fail = (error: Error) =>
+    toastManager.add({
+      type: "error",
+      title: "Couldn't update linked accounts",
+      description: error.message,
+    });
+  const linkSocial = useMutation({ ...linkSocialMutationOptions, onError: fail });
   const unlinkAccount = useMutation({
     ...unlinkAccountMutationOptions,
+    onError: fail,
     onSuccess: () => queryClient.invalidateQueries(accountsQueryOptions),
   });
 
-  const error = linkSocial.error ?? unlinkAccount.error;
   // Better Auth refuses to unlink the last sign-in method.
   const onlyMethod = accounts.length <= 1;
 
@@ -85,13 +91,6 @@ export function LinkedAccounts() {
           </div>
         </SettingsRow>
       </Card>
-      {error && (
-        <div className="px-6 py-4">
-          <Alert variant="error">
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
-        </div>
-      )}
     </CardFrame>
   );
 }
